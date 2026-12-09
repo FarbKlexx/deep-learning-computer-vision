@@ -12,6 +12,7 @@ from src.data.loading import load_raw, make_loaders
 from src.training.evaluation import count_params, evaluate, plot_history
 from src.training.trainer import Trainer
 from src.utils.device import get_device
+from src.utils.seed import set_seed
 
 Transform = Callable[[Image.Image], torch.Tensor] # Datatype for transforms return statement
 
@@ -42,7 +43,10 @@ class Experiment(ABC):
     def save(self, model: nn.Module, out: Path) -> None:
         """Saves the model additionally in its own format."""
 
-    def run(self, out: str | Path, epochs: int = 10) -> dict:
+    def run(self, out: str | Path, epochs: int = 10, seed: int = 0) -> dict:
+        # seed for model init, shuffling and augmentation (the split has its own seed)
+        set_seed(seed)
+        self.name = f"{self.name}_s{seed}"
         out = Path(out)
         # get which device we are training on for example:
         # cuda (for nvidia gpu), mps (apple gpu chip) or on cpu
@@ -90,6 +94,7 @@ class Experiment(ABC):
 
         result = {
             "name": self.name,
+            "seed": seed,
             "init_loss": initial_loss["loss"],
             "init_acc": initial_loss["acc"],
             "exp_init_loss": math.log(num_classes),
