@@ -14,6 +14,19 @@ def evaluate(model, loader, criterion, device):
     n = len(loader.dataset)
     return {"loss": total_loss / n, "acc": correct / n}
 
+# prediction and confidence for every image, same order as the dataset
+@torch.no_grad()
+def predict(model, loader, device):
+    model.eval()
+    labels_all, preds, confs = [], [], []
+    for images, labels in loader:
+        probs = model(images.to(device)).softmax(dim=1)
+        conf, pred = probs.max(dim=1)
+        labels_all += labels.tolist()
+        preds += pred.tolist()
+        confs += conf.tolist()
+    return {"label": labels_all, "pred": preds, "conf": confs}
+
 # counts how many parameter are trainable in model
 def count_params(model):
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
