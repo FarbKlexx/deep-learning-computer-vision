@@ -43,6 +43,10 @@ class Experiment(ABC):
     def save(self, model: nn.Module, out: Path) -> None:
         """Saves the model additionally in its own format."""
 
+    def train_loss(self, model: nn.Module, images: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """Returns the training loss of one batch, default is cross entropy."""
+        return nn.functional.cross_entropy(model(images), labels)
+
     def run(self, out: str | Path, epochs: int = 10, seed: int = 0) -> dict:
         # seed for model init, shuffling and augmentation (the split has its own seed)
         set_seed(seed)
@@ -83,7 +87,7 @@ class Experiment(ABC):
         best_path = out / f"{self.name}_best.pt"
 
         # trainingloop
-        trainer = Trainer(model, optimizer, scheduler, criterion, device, best_path)
+        trainer = Trainer(model, optimizer, scheduler, criterion, device, best_path, self.train_loss)
         history = trainer.fit(train_dl, val_dl, epochs)
 
         # test nur einmal am Ende, mit der besten Epoche
