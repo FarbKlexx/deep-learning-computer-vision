@@ -12,7 +12,7 @@ STUDENT_NAME = "vit_tiny_patch16_224"
 
 
 class Distillation(Experiment):
-    def __init__(self, lr, T=1.0, alpha=1.0, student=STUDENT_NAME):
+    def __init__(self, lr, T=1.0, alpha=1.0, epochs=10, student=STUDENT_NAME):
         self.lr = lr
         self.T = T
         self.alpha = alpha
@@ -23,7 +23,9 @@ class Distillation(Experiment):
             self.name = f"{short}_lr{lr:g}"  # ohne KD
         else:
             self.name = f"{short}_kd_T{T:g}_a{alpha:g}_lr{lr:g}"
-        self.config = {"student": student, "lr": lr, "T": T, "alpha": alpha}
+        if epochs != 10:
+            self.name += f"_e{epochs}"  # 10 Epochen ohne Zusatz im Namen
+        self.config = {"student": student, "lr": lr, "T": T, "alpha": alpha, "epochs": epochs}
 
     def build_model(self, num_classes):
         vit = timm.create_model(self.student, pretrained=True, num_classes=num_classes)

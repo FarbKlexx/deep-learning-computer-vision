@@ -57,7 +57,7 @@ Die folgenden Dateien enthalten die eigentlichen Modelle, sie erben alle von `ex
 
 `teacher.py` lädt den Teacher für die Distillation. Das ist der beste Lauf aus Station 1 (ViT-B mit LoRA), der Adapter wird dafür in die Gewichte gemerged.
 
-Die Trainingsparameter werden in dem Ausführungs-Skript eines  entsprechenden Modells gesetzt. Um sie zu verändern müssen diese Dateien direkt bearbeitet werden. Nur `distill.py` bekommt Lernrate, Temperatur, alpha und Seed als Argumente.
+Die Trainingsparameter werden in dem Ausführungs-Skript eines  entsprechenden Modells gesetzt. Um sie zu verändern müssen diese Dateien direkt bearbeitet werden. Nur `distill.py` bekommt Lernrate, Temperatur, alpha, Seed und optional die Anzahl der Epochen (Standard 10) als Argumente.
 
 ## Skripte ausführen
 
@@ -85,15 +85,16 @@ Die Ergebnisse landen in `results/station2/`. Reihenfolge:
 # Teacher auf Val und Test auswerten
 uv run python -m scripts.teacher_eval
 
-# Student trainieren: Lernrate, Temperatur, alpha, Seed
+# Student trainieren: Lernrate, Temperatur, alpha, Seed, optional Epochen
 uv run python -m scripts.distill 3e-4 1 1 0      # ohne KD (alpha=1, Temperatur wird nicht benutzt)
 uv run python -m scripts.distill 3e-4 2 0.5 0    # mit KD
+uv run python -m scripts.distill 3e-4 2 0.5 0 20 # mit KD, 20 Epochen
 
 # Parameter, FLOPs und Durchsatz der Modelle messen
 uv run python -m scripts.benchmark
 ```
 
-Alle Läufe für Station 2 auf einmal (Sweeps, Wiederholungen mit drei Seeds, Teacher und Benchmark):
+Alle Läufe für Station 2 auf einmal (Sweeps, Wiederholungen mit drei Seeds, längere Läufe mit 20 Epochen, Teacher und Benchmark):
 
 ```bash
 uv run python -m scripts.sweep
