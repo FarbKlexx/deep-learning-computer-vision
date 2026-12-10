@@ -93,6 +93,14 @@ uv run python -m scripts.distill 3e-4 2 0.5 0    # mit KD
 uv run python -m scripts.benchmark
 ```
 
+Alle Läufe für Station 2 auf einmal (Sweeps, Wiederholungen mit drei Seeds, Teacher und Benchmark):
+
+```bash
+uv run python -m scripts.sweep
+```
+
+Das Skript startet die Läufe parallel auf den GPUs aus `GPUS` und wählt nach jeder Stufe die beste Konfiguration über die Val-Accuracy von Seed 0. Läufe, deren Ergebnis schon in `results/station2/` liegt, werden übersprungen.
+
 Danach das Notebook `notebooks/station2_analysis.ipynb` für Tabellen und Abbildungen ausführen.
 
 ## ML-Server
