@@ -1,0 +1,21 @@
+{
+  "name": "vit_tiny_kd_T3_a0.5_lr0.0001_s0",
+  "seed": 0,
+  "student": "vit_tiny_patch16_224",
+  "lr": 0.0001,
+  "T": 3.0,
+  "alpha": 0.5,
+  "init_loss": 6.713119891382033,
+  "init_acc": 0.003528225806451613,
+  "exp_init_loss": 5.983936280687191,
+  "n_train": 17856,
+  "n_val": 1984,
+  "n_test": 19850,
+  "test_acc": 0.6593954659949622,
+  "test_loss": 1.22015820531761,
+  "best_val_acc": 0.6617943548387096,
+  "trainable": 5601037,
+  "total": 5601037,
+  "sec_per_epoch": 412.16420944860437,
+  "peak_vram_gb": 1.624333312
+}

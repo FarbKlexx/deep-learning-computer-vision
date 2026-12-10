@@ -1,0 +1,21 @@
+{
+  "name": "vit_tiny_lr0.0001_s2",
+  "seed": 2,
+  "student": "vit_tiny_patch16_224",
+  "lr": 0.0001,
+  "T": 1.0,
+  "alpha": 1.0,
+  "init_loss": 6.6568342639553935,
+  "init_acc": 0.0010080645161290322,
+  "exp_init_loss": 5.983936280687191,
+  "n_train": 17856,
+  "n_val": 1984,
+  "n_test": 19850,
+  "test_acc": 0.6280604534005038,
+  "test_loss": 1.377806371123124,
+  "best_val_acc": 0.6532258064516129,
+  "trainable": 5601037,
+  "total": 5601037,
+  "sec_per_epoch": 106.8138354697614,
+  "peak_vram_gb": 1.067211776
+}
