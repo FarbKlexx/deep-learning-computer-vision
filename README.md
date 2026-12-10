@@ -101,8 +101,6 @@ uv run python -m scripts.sweep
 
 Das Skript startet die Läufe parallel auf den GPUs aus `GPUS` und wählt nach jeder Stufe die beste Konfiguration über die Val-Accuracy von Seed 0. Läufe, deren Ergebnis schon in `results/station2/` liegt, werden übersprungen.
 
-Danach das Notebook `notebooks/station2_analysis.ipynb` für Tabellen und Abbildungen ausführen.
-
 ## ML-Server
 
 Wir trainieren auf dem ML2 Server der HSBI.
