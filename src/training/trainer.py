@@ -7,13 +7,14 @@ from src.training.evaluation import evaluate
 
 class Trainer:
     # constructor
-    def __init__(self, model, optimizer, scheduler, criterion, device, best_path):
+    def __init__(self, model, optimizer, scheduler, criterion, device, best_path, loss_fn):
         self.model = model
         self.optimizer = optimizer
         self.scheduler = scheduler
         self.criterion = criterion
         self.device = device
         self.best_path = best_path
+        self.loss_fn = loss_fn  # training loss, criterion is only used for validation
 
     
     def train_one_epoch(self, loader):
@@ -22,7 +23,7 @@ class Trainer:
         for images, labels in loader:
             images, labels = images.to(self.device), labels.to(self.device)
             self.optimizer.zero_grad()
-            loss = self.criterion(self.model(images), labels)
+            loss = self.loss_fn(self.model, images, labels)
             loss.backward()
             self.optimizer.step()
             total += loss.item() * images.size(0)

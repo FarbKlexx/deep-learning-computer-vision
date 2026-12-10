@@ -9,9 +9,10 @@ from PIL import Image
 from torch import nn
 
 from src.data.loading import load_raw, make_loaders
-from src.training.evaluation import count_params, evaluate, plot_history
+from src.training.evaluation import count_params, evaluate, plot_history, predict
 from src.training.trainer import Trainer
 from src.utils.device import get_device
+from src.utils.seed import set_seed
 
 Transform = Callable[[Image.Image], torch.Tensor] # Datatype for transforms return statement
 
@@ -19,6 +20,7 @@ Transform = Callable[[Image.Image], torch.Tensor] # Datatype for transforms retu
 # abstract template for a complete training-run independent of the model
 class Experiment(ABC):
     name = "experiment"  # used for the output file names
+    config = {}  # hyperparameters, end up in the result json
 
     # model has to implement these itself
 
@@ -42,7 +44,14 @@ class Experiment(ABC):
     def save(self, model: nn.Module, out: Path) -> None:
         """Saves the model additionally in its own format."""
 
-    def run(self, out: str | Path, epochs: int = 10) -> dict:
+    def train_loss(self, model: nn.Module, images: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """Returns the training loss of one batch, default is cross entropy."""
+        return nn.functional.cross_entropy(model(images), labels)
+
+    def run(self, out: str | Path, epochs: int = 10, seed: int = 0) -> dict:
+        # seed for model init, shuffling and augmentation (the split has its own seed)
+        set_seed(seed)
+        self.name = f"{self.name}_s{seed}"
         out = Path(out)
         # get which device we are training on for example:
         # cuda (for nvidia gpu), mps (apple gpu chip) or on cpu
@@ -79,17 +88,20 @@ class Experiment(ABC):
         best_path = out / f"{self.name}_best.pt"
 
         # trainingloop
-        trainer = Trainer(model, optimizer, scheduler, criterion, device, best_path)
+        trainer = Trainer(model, optimizer, scheduler, criterion, device, best_path, self.train_loss)
         history = trainer.fit(train_dl, val_dl, epochs)
 
         # test nur einmal am Ende, mit der besten Epoche
         model.load_state_dict(torch.load(best_path, map_location=device))
         test = evaluate(model, test_dl, criterion, device)
+        preds = predict(model, test_dl, device)
 
         self.save(model, out)
 
         result = {
             "name": self.name,
+            "seed": seed,
+            **self.config,
             "init_loss": initial_loss["loss"],
             "init_acc": initial_loss["acc"],
             "exp_init_loss": math.log(num_classes),
@@ -105,6 +117,7 @@ class Experiment(ABC):
         }
         (out / f"{self.name}.json").write_text(json.dumps(result, indent=2))
         (out / f"{self.name}_history.json").write_text(json.dumps(history))
+        (out / f"{self.name}_test_preds.json").write_text(json.dumps(preds))
         plot_history(history, out / f"{self.name}_curves.png")
         print(result)
         return result
