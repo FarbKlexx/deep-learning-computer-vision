@@ -32,7 +32,8 @@ Neue Abhängigkeiten in beiden Dateien eintragen: mit `uv add <paket>` in `pypro
 - `scripts/`: ein Skript pro Experiment, direkt ausführen per Bash
 - `notebooks/`: Exploration
 - `results/station1/` bis `results/station3/`: Metriken und Plots (Checkpoints werden nicht committet)
-- `report/station1/`: LaTeX-Ausarbeitung
+- `report/station1/`: LaTeX-Ausarbeitung Station 1
+- `report/station2/`: LaTeX-Ausarbeitung Station 2
 
 ## Architektur
 
@@ -53,11 +54,7 @@ Die folgenden Dateien enthalten die eigentlichen Modelle, sie erben alle von `ex
 - `linear_probing.py`
 - `vit_lora.py`
 - `cnn.py`
-- `distillation.py`: Student (ViT-Ti) mit und ohne Knowledge Distillation. Mit `alpha=1` wird nur mit Cross Entropy trainiert, mit `alpha<1` kommt der Teacher dazu
-
-`teacher.py` lädt den Teacher für die Distillation. Das ist der beste Lauf aus Station 1 (ViT-B mit LoRA), der Adapter wird dafür in die Gewichte gemerged.
-
-Die Trainingsparameter werden in dem Ausführungs-Skript eines  entsprechenden Modells gesetzt. Um sie zu verändern müssen diese Dateien direkt bearbeitet werden. Nur `distill.py` bekommt Lernrate, Temperatur, alpha, Seed und optional die Anzahl der Epochen (Standard 10) als Argumente.
+- `distillation.py`
 
 ## Skripte ausführen
 
@@ -86,7 +83,7 @@ Die Ergebnisse landen in `results/station2/`. Reihenfolge:
 uv run python -m scripts.teacher_eval
 
 # Student trainieren: Lernrate, Temperatur, alpha, Seed, optional Epochen
-uv run python -m scripts.distill 3e-4 1 1 0      # ohne KD (alpha=1, Temperatur wird nicht benutzt)
+uv run python -m scripts.distill 3e-4 1 1 0      # ohne KD
 uv run python -m scripts.distill 3e-4 2 0.5 0    # mit KD
 uv run python -m scripts.distill 3e-4 2 0.5 0 20 # mit KD, 20 Epochen
 
@@ -100,7 +97,7 @@ Alle Läufe für Station 2 auf einmal (Sweeps, Wiederholungen mit drei Seeds, l�
 uv run python -m scripts.sweep
 ```
 
-Das Skript startet die Läufe parallel auf den GPUs aus `GPUS` und wählt nach jeder Stufe die beste Konfiguration über die Val-Accuracy von Seed 0. Läufe, deren Ergebnis schon in `results/station2/` liegt, werden übersprungen.
+Das Skript startet die Läufe parallel auf den GPUs aus `GPUS`.
 
 ## ML-Server
 
@@ -180,18 +177,6 @@ Der Quellcode dieses Projektes orientiert sich an den folgenden Quellen, sowie d
 #### Auswertung
 
 - [pandas.crosstab](https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html)
-
-### Hyperparameter der Distillation
-
-Die Werte für Temperatur und alpha sind nicht selbst gewählt, sondern stammen aus den folgenden Quellen. alpha ist bei uns das Gewicht der Cross Entropy, in den Quellen heißt das Gewicht des Distillation-Terms meist lambda (alpha = 1 - lambda).
-
-- [Hinton et al. 2015, Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531): Temperatur und Faktor T², T = 1 ist die normale Softmax
-- [Touvron et al. 2021, DeiT](https://arxiv.org/abs/2012.12877): T = 3 und lambda = 0.1 (alpha = 0.9)
-- [Knowledge Distillation for Computer Vision](https://huggingface.co/docs/transformers/tasks/knowledge_distillation_for_image_classification): T = 5 und lambda = 0.5 (alpha = 0.5)
-- [Knowledge Distillation Tutorial](https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html): T = 2 und Gewicht der Cross Entropy 0.75 (alpha = 0.75)
-- [Beyer et al. 2022, A good teacher is patient and consistent](https://arxiv.org/abs/2106.05237): Teacher und Student bekommen dasselbe augmentierte Bild
-
-Die Lernraten für den Student sind dieselben wie bei Linear Probing und ResNet50 in Station 1.
 
 ## AI-Disclaimer
 
